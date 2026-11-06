@@ -9,6 +9,7 @@ class TokenType:
     ELSE = "ELSE"
     YES = "YES"
     NO = "NO"
+    NIL = "NIL"
 
     # Numeric and string literals
     NUMBER = "NUMBER"

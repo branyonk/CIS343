@@ -1,6 +1,6 @@
 
 from token_type import TokenType
-from quill_ast import Binary, Unary, Literal, Grouping
+from quill_ast import Binary, Unary, Literal, Grouping, EXpressionStatement, ShowStatement
 
 
 class Parser:
@@ -9,11 +9,50 @@ class Parser:
         self.current = 0
 
     def parse(self):
-        """Parse an expression and check for extra tokens."""
+        """Parse all statements in the source code."""
+        statements = []
+        while not self.at_end():
+            try:
+                statements.append(self.statement())
+            except SyntaxError as error:
+                print(f"Syntax Error: {error}")
+                self.synchronize()
+        return statements
+
+    def synchronize(self):
+        """Skips invalid tokens and find the next statement."""
+        if self.at_end():
+            return
+        error_line = self.peek().line
+        while not self.at_end():
+            if self.check(TokenType.SEMICOLON):
+                self.advance()
+                return
+            if self.peek().line > error_line:
+                return
+            if self.check(TokenType.SHOW):
+                return
+            self.advance()
+
+    def statement(self):
+        """Determines which type of statement to parse."""
+        if self.match(TokenType.SHOW):
+            return self.show_statement()
+        return self.expression_statement()
+
+    def show_statement(self):
+        """Parse a show statement."""
         expression = self.expression()
-        if not self.at_end():
-            raise SyntaxError(f"Line {self.peek().line}: Unexpected token '{self.peek().lexeme}'.")
-        return expression
+        if not self.match(TokenType.SEMICOLON):
+            raise SyntaxError(f"Line {self.peek().line}: Expected ';' after show statement.")
+        return ShowStatement(expression)
+
+    def expression_statement(self):
+        """Parse an expression statement."""
+        expression = self.expression()
+        if not self.match(TokenType.SEMICOLON):
+            raise SyntaxError(f"Line {self.peek().line}: Expected ';' after expression.")
+        return EXpressionStatement(expression)
 
     def expression(self):
         return self.equality()
@@ -56,6 +95,8 @@ class Parser:
             return Literal(True)
         if self.match(TokenType.NO):
             return Literal(False)
+        if self.match(TokenType.NIL):
+            return Literal(None)
         if self.match(TokenType.NUMBER, TokenType.STRING):
             value = self.previous().literal
             return Literal(value)

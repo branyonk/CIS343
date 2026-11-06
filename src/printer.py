@@ -1,5 +1,4 @@
 from quill_ast import Binary, Unary, Literal, Grouping
-
 class AstPrinter:
     def to_string(self, expression):
         if isinstance(expression, Binary):

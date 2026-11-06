@@ -1,20 +1,21 @@
 import sys
 from scanner import Scanner
 from parser import Parser
-from printer import AstPrinter
-
+from evaluator import Evaluator
 
 def run(source):
-    """Scan, parse, and print the source code."""
+    """Scan, parse, and evaluate the source code."""
     try:
         scanner = Scanner(source)
         tokens = scanner.scan_tokens()
         parser = Parser(tokens)
-        expression = parser.parse()
-        printer = AstPrinter()
-        print(printer.to_string(expression))
+        statements = parser.parse()
+        evaluator = Evaluator()
+        evaluator.run_all_statements(statements)
     except SyntaxError as error:
         print(f"Syntax Error: {error}")
+    except (RuntimeError, ZeroDivisionError) as error:
+        print(f"Runtime Error: {error}")
 
 def run_file(path):
     """Read and scan Quill code from a source file."""

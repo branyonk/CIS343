@@ -12,7 +12,8 @@ class Scanner:
         "if": TokenType.IF,
         "else": TokenType.ELSE,
         "yes": TokenType.YES,
-        "no": TokenType.NO
+        "no": TokenType.NO,
+        "nil": TokenType.NIL
     }
 
     def __init__(self, source):
