@@ -1,0 +1,8 @@
+let score = 10;
+
+{
+    score = 20;
+    show score;
+}
+
+show score;

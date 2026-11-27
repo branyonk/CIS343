@@ -1,4 +1,5 @@
-from quill_ast import Binary, Unary, Literal, Grouping
+from quill_ast import Binary, Unary, Literal, Grouping, Variable, Assign
+
 class AstPrinter:
     def to_string(self, expression):
         if isinstance(expression, Binary):
@@ -23,5 +24,10 @@ class AstPrinter:
                 return "no"
             else:
                 return str(expression.value)
+        elif isinstance(expression, Variable):
+            return expression.name.lexeme
+        elif isinstance(expression, Assign):
+            value = self.to_string(expression.value)
+            return "(= " + expression.name.lexeme + " " + value + ")"
         else:
             return "Unknown expression"

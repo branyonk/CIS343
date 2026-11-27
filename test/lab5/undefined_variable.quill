@@ -1,0 +1,3 @@
+show score;
+let score = 10;
+show score;

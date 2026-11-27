@@ -1,6 +1,6 @@
 from quill_ast import Binary, Unary, Literal, Grouping
 from printer import AstPrinter
-from token import Token
+from quill_token import Token
 from token_type import TokenType
 
 # Test 1

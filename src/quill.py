@@ -3,14 +3,15 @@ from scanner import Scanner
 from parser import Parser
 from evaluator import Evaluator
 
-def run(source):
+def run(source, evaluator=None):
     """Scan, parse, and evaluate the source code."""
     try:
         scanner = Scanner(source)
         tokens = scanner.scan_tokens()
         parser = Parser(tokens)
         statements = parser.parse()
-        evaluator = Evaluator()
+        if evaluator is None:
+            evaluator = Evaluator()
         evaluator.run_all_statements(statements)
     except SyntaxError as error:
         print(f"Syntax Error: {error}")
@@ -26,10 +27,11 @@ def run_file(path):
 def run_prompt():
     """Run Quill in interactive terminal mode."""
     print("Quill Interactive Shell")
+    evaluator = Evaluator()
     while True:
         try:
             line = input("> ")
-            run(line)
+            run(line, evaluator)
         except (EOFError, KeyboardInterrupt):
             print()
             break

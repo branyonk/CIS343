@@ -1,0 +1,8 @@
+let score = 10;
+show score;
+
+let name = "Quill";
+show name;
+
+score = score + 5;
+show score;

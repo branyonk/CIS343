@@ -1,6 +1,5 @@
-
 from token_type import TokenType
-from quill_ast import Binary, Unary, Literal, Grouping, EXpressionStatement, ShowStatement
+from quill_ast import Binary, Unary, Literal, Grouping, ExpressionStatement, ShowStatement, Variable, Assign, DeclareVariable, Block
 
 
 class Parser:
@@ -28,17 +27,49 @@ class Parser:
             if self.check(TokenType.SEMICOLON):
                 self.advance()
                 return
+            if self.check(TokenType.RIGHT_BRACE):
+                self.advance()
+                return
             if self.peek().line > error_line:
                 return
             if self.check(TokenType.SHOW):
+                return
+            if self.check(TokenType.LET):
                 return
             self.advance()
 
     def statement(self):
         """Determines which type of statement to parse."""
+        if self.match(TokenType.LET):
+            return self.declare_variable()
         if self.match(TokenType.SHOW):
             return self.show_statement()
+        if self.match(TokenType.LEFT_BRACE):
+            return self.block()
+        if self.check(TokenType.RIGHT_BRACE):
+            raise SyntaxError(f"Line {self.peek().line}: Unmatched closing brace.")
         return self.expression_statement()
+
+    def declare_variable(self):
+        """Parse a variable declaration."""
+        if not self.match(TokenType.IDENTIFIER):
+            raise SyntaxError(f"Line {self.peek().line}: Expected a variable name.")
+        name = self.previous()
+        initial_value = None
+        if self.match(TokenType.EQUAL):
+            initial_value = self.expression()
+        if not self.match(TokenType.SEMICOLON):
+            raise SyntaxError(f"Line {self.peek().line}: Expected a semicolon after variable declaration.")
+        return DeclareVariable(name, initial_value)
+
+    def block(self):
+        """Parses statements inside curly braces"""
+        statements = []
+        while not self.check(TokenType.RIGHT_BRACE) and not self.at_end():
+            statements.append(self.statement())
+        if not self.match(TokenType.RIGHT_BRACE):
+            raise SyntaxError(f"Line {self.peek().line}: Missing closing brace.")
+        return Block(statements)
 
     def show_statement(self):
         """Parse a show statement."""
@@ -52,10 +83,21 @@ class Parser:
         expression = self.expression()
         if not self.match(TokenType.SEMICOLON):
             raise SyntaxError(f"Line {self.peek().line}: Expected ';' after expression.")
-        return EXpressionStatement(expression)
+        return ExpressionStatement(expression)
 
     def expression(self):
-        return self.equality()
+        return self.assignment()
+
+    def assignment(self):
+        """Parses variable assignments and check for valid assignment targets."""
+        expression = self.equality()
+        if self.match(TokenType.EQUAL):
+            equals = self.previous()
+            value = self.assignment()
+            if isinstance(expression, Variable):
+                return Assign(expression.name, value)
+            raise SyntaxError(f"Line {equals.line}: Invalid assignment target")
+        return expression
 
     def at_end(self):
         """Check if we reached the end of the tokens."""
@@ -100,6 +142,8 @@ class Parser:
         if self.match(TokenType.NUMBER, TokenType.STRING):
             value = self.previous().literal
             return Literal(value)
+        if self.match(TokenType.IDENTIFIER):
+            return Variable(self.previous())
         if self.match(TokenType.LEFT_PAREN):
             expression = self.expression()
             if not self.match(TokenType.RIGHT_PAREN):

@@ -1,0 +1,5 @@
+{
+    let score = 10;
+    show score;
+}
+show score;

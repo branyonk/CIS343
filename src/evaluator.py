@@ -1,17 +1,37 @@
 
-from quill_ast import Binary, Unary, Literal, Grouping, EXpressionStatement, ShowStatement
+from quill_ast import Binary, Unary, Literal, Grouping, ExpressionStatement, ShowStatement, Variable, Assign, DeclareVariable, Block
 from token_type import TokenType
+from scope import Scope
 
 
 class Evaluator:
+    def __init__(self):
+        self.scope = Scope()
     def run_statement(self, statement):
         """Run a single statement."""
         if isinstance(statement, ShowStatement):
             value = self.evaluate(statement.expression)
             print(self.stringify(value))
 
-        elif isinstance(statement, EXpressionStatement):
+        elif isinstance(statement, ExpressionStatement):
             self.evaluate(statement.expression)
+        elif isinstance(statement, DeclareVariable):
+            value = None
+            if statement.initial_value is not None:
+                value = self.evaluate(statement.initial_value)
+            self.scope.define(statement.name, value)
+        elif isinstance(statement, Block):
+            self.run_block(statement.statements, Scope(self.scope))
+
+    def run_block(self, statements, scope):
+        """Run statements inside a new scope"""
+        previous_scope = self.scope
+        try:
+            self.scope = scope
+            for statement in statements:
+                self.run_statement(statement)
+        finally:
+            self.scope = previous_scope
 
     def run_all_statements(self, statements):
         for statement in statements:
@@ -21,6 +41,12 @@ class Evaluator:
                 print(f"Runtime Error: {error}")
 
     def evaluate(self, expression):
+        if isinstance(expression, Variable):
+            return self.scope.get(expression.name)
+        if isinstance(expression, Assign):
+            value = self.evaluate(expression.value)
+            self.scope.assign(expression.name, value)
+            return value
         if isinstance(expression, Literal):
             return expression.value
 

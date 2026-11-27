@@ -1,0 +1,5 @@
+let score;
+show score;
+
+score = 25;
+show score;

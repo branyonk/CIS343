@@ -22,11 +22,27 @@ class Grouping(Expression):
 class Statement:
     pass
 
-class EXpressionStatement(Statement):
+class ExpressionStatement(Statement):
     def __init__(self, expression):
         self.expression = expression
-
 
 class ShowStatement(Statement):
     def __init__(self, expression):
         self.expression = expression
+class Variable(Expression):
+    def __init__(self, name):
+        self.name = name
+
+class Assign(Expression):
+    def __init__(self, name, value):
+        self.name = name
+        self.value = value
+
+class DeclareVariable(Statement):
+    def __init__(self, name, initial_value):
+        self.name = name
+        self.initial_value = initial_value
+
+class Block(Statement):
+    def __init__(self, statements):
+        self.statements = statements
