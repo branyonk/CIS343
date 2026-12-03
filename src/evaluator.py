@@ -1,8 +1,10 @@
 
-from quill_ast import Binary, Unary, Literal, Grouping, ExpressionStatement, ShowStatement, Variable, Assign, DeclareVariable, Block
+from quill_ast import Binary, Unary, Literal, Grouping, ExpressionStatement, ShowStatement, Variable, Assign, DeclareVariable, Block, IfStatement, WhileStatement, Logical, BreakStatement
 from token_type import TokenType
 from scope import Scope
 
+class BreakException(Exception):
+    pass
 
 class Evaluator:
     def __init__(self):
@@ -22,6 +24,19 @@ class Evaluator:
             self.scope.define(statement.name, value)
         elif isinstance(statement, Block):
             self.run_block(statement.statements, Scope(self.scope))
+        elif isinstance(statement, IfStatement):
+            if self.is_truthy(self.evaluate(statement.condition)):
+                self.run_statement(statement.ThenBranch)
+            elif statement.ElseBranch is not None:
+                self.run_statement(statement.ElseBranch)
+        elif isinstance(statement, WhileStatement):
+            while self.is_truthy(self.evaluate(statement.condition)):
+                try:
+                    self.run_statement(statement.body)
+                except BreakException:
+                    break
+        elif isinstance(statement, BreakStatement):
+            raise BreakException()
 
     def run_block(self, statements, scope):
         """Run statements inside a new scope"""
@@ -88,8 +103,17 @@ class Evaluator:
                 return self.to_number(left) < self.to_number(right)
             if operator == TokenType.LESS_EQUAL:
                 return self.to_number(left) <= self.to_number(right)
-
+        if isinstance(expression, Logical):
+            left = self.evaluate(expression.left)
+            if expression.operator.token_type == TokenType.OR:
+                if self.is_truthy(left):
+                    return left
+            elif expression.operator.token_type == TokenType.AND:
+                if not self.is_truthy(left):
+                    return left
+            return self.evaluate(expression.right)
         raise RuntimeError("Unknown expression.")
+
 
     def to_number(self, value):
         if value is True:

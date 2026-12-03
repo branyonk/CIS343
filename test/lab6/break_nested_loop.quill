@@ -1,0 +1,14 @@
+for (let i = 0; i < 3; i = i + 1) {
+    let j = 0;
+
+    while (j < 5) {
+        if (j == 2) {
+            break;
+        }
+
+        show j;
+        j = j + 1;
+    }
+
+    show "Outer loop";
+}

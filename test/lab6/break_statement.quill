@@ -1,0 +1,13 @@
+let count = 0;
+
+while (count < 10) {
+    count = count + 1;
+
+    if (count == 4) {
+        break;
+    }
+
+    show count;
+}
+
+show "Done";

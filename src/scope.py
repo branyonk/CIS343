@@ -1,5 +1,3 @@
-from winreg import REG_QWORD
-
 
 class Scope:
     def __init__(self, parent=None):
@@ -26,4 +24,4 @@ class Scope:
         if self.parent is not None:
             self.parent.assign(name, value)
             return
-        raise RuntimeError(f"Line {name.line}: Undefined variable '{name.lexeme}")
+        raise RuntimeError(f"Line {name.line}: Undefined variable '{name.lexeme}'")

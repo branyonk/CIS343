@@ -46,3 +46,23 @@ class DeclareVariable(Statement):
 class Block(Statement):
     def __init__(self, statements):
         self.statements = statements
+
+class WhileStatement(Statement):
+    def __init__(self, condition, body):
+        self.condition = condition
+        self.body = body
+
+class IfStatement(Statement):
+    def __init__(self, condition, ThenBranch, ElseBranch):
+        self.condition = condition
+        self.ThenBranch = ThenBranch
+        self.ElseBranch = ElseBranch
+
+class Logical(Expression):
+    def __init__(self, left, operator, right):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+class BreakStatement(Statement):
+    pass

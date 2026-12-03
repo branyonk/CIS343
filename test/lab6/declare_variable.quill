@@ -1,0 +1,6 @@
+if (yes) let score = 10;
+
+if (yes) {
+    let score = 20;
+    show score;
+}

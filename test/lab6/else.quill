@@ -1,0 +1,5 @@
+if (yes)
+    if (no)
+        show "Inner if";
+    else
+        show "Inner else";

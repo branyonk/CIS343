@@ -1,0 +1,9 @@
+show yes and yes;
+show yes and no;
+show no or yes;
+show no or no;
+
+show 5 > 3 and 10 < 20;
+
+show yes or no and no;
+show (yes or no) and no;

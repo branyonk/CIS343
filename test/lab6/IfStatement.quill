@@ -1,0 +1,15 @@
+let score = 85;
+
+if (score >= 70) {
+    show "Passed";
+}
+
+if (score >= 90) {
+    show "A";
+} else {
+    show "Below an A";
+}
+
+if (no) {
+    show "This should not print";
+}

@@ -1,8 +1,8 @@
-from quill_ast import Binary, Unary, Literal, Grouping, Variable, Assign
+from quill_ast import Binary, Unary, Literal, Grouping, Variable, Assign, Logical
 
 class AstPrinter:
     def to_string(self, expression):
-        if isinstance(expression, Binary):
+        if isinstance(expression, (Binary, Logical)):
             left = self.to_string(expression.left)
             right = self.to_string(expression.right)
             operator = expression.operator.lexeme

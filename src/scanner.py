@@ -13,7 +13,12 @@ class Scanner:
         "else": TokenType.ELSE,
         "yes": TokenType.YES,
         "no": TokenType.NO,
-        "nil": TokenType.NIL
+        "nil": TokenType.NIL,
+        "and": TokenType.AND,
+        "or": TokenType.OR,
+        "while": TokenType.WHILE,
+        "for": TokenType.FOR,
+        "break": TokenType.BREAK
     }
 
     def __init__(self, source):

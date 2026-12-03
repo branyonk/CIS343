@@ -10,6 +10,11 @@ class TokenType:
     YES = "YES"
     NO = "NO"
     NIL = "NIL"
+    AND = "AND"
+    OR = "OR"
+    WHILE = "WHILE"
+    FOR = "FOR"
+    BREAK = "BREAK"
 
     # Numeric and string literals
     NUMBER = "NUMBER"

@@ -1,0 +1,2 @@
+show yes or (10 / 0);
+show no and (10 / 0);
