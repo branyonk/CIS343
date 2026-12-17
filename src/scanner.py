@@ -18,13 +18,16 @@ class Scanner:
         "or": TokenType.OR,
         "while": TokenType.WHILE,
         "for": TokenType.FOR,
-        "break": TokenType.BREAK
+        "break": TokenType.BREAK,
+        "fun": TokenType.FUN,
+        "return": TokenType.RETURN
     }
 
     def __init__(self, source):
         """Set up the scanner with the source code."""
         self.source = source
         self.tokens = []
+        # start marks the beginning of a token; current moves through the source.
         self.start = 0
         self.current = 0
         self.line = 1
@@ -69,7 +72,7 @@ class Scanner:
                 self.advance()
             else:
                 break
-
+        # Extract the complete word, such as let or x.
         text = self.source[self.start:self.current]
 
         # Check if the word is a Quill keyword
@@ -109,17 +112,20 @@ class Scanner:
             self.advance()
             while not self.at_end() and self.source[self.current].isdigit():
                 self.advance()
+        # Store all numeric literals as floats, even whole numbers like 5.
         value = float(self.source[self.start:self.current])
         self.add_token_with_value(TokenType.NUMBER, value)
 
     def add_token(self, token_type):
         """Add a token that does not have a literal value."""
+        # Keep the original text as the lexeme; keywords have no literal value.
         text = self.source[self.start:self.current]
         token = Token(token_type, text, None, self.line)
         self.tokens.append(token)
 
     def add_token_with_value(self, token_type, value):
         """Add a token that has a literal value."""
+        # Keep both the original text and the converted literal value.
         text = self.source[self.start:self.current]
         token = Token(token_type, text, value, self.line)
         self.tokens.append(token)
@@ -139,6 +145,8 @@ class Scanner:
             self.add_token(TokenType.RIGHT_BRACE)
         elif character == ";":
             self.add_token(TokenType.SEMICOLON)
+        elif character == ",":
+            self.add_token(TokenType.COMMA)
 
         # Operators
         elif character == "+":
@@ -149,7 +157,11 @@ class Scanner:
             self.add_token(TokenType.STAR)
         elif character == "/":
             self.add_token(TokenType.SLASH)
+        # Recognize % for the prime function remainder check.
+        elif character == "%":
+            self.add_token(TokenType.MODULO)
 
+        # Distinguish assignment/initialization (=) from equality (==).
         elif character == "=":
             if self.match("="):
                 self.add_token(TokenType.EQUAL_EQUAL)

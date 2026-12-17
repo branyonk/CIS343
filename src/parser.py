@@ -1,6 +1,6 @@
 from token_type import TokenType
 from quill_ast import Binary, Unary, Literal, Grouping, ExpressionStatement, ShowStatement, Variable, Assign, \
-    DeclareVariable, Block, WhileStatement, IfStatement, Logical, BreakStatement
+    DeclareVariable, Block, WhileStatement, IfStatement, Logical, BreakStatement, FunctionDeclaration, Call, ReturnStatement
 
 
 
@@ -8,7 +8,9 @@ class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
         self.current = 0
+        #Tracks nesting to reject break or return outside the correct context
         self.loop_depth = 0
+        self.function_depth = 0
 
     def parse(self):
         """Parse all statements in the source code."""
@@ -43,6 +45,10 @@ class Parser:
 
     def statement(self):
         """Determines which type of statement to parse."""
+        if self.match(TokenType.FUN):
+            return self.function_declaration()
+        if self.match(TokenType.RETURN):
+            return self.return_statement()
         if self.match(TokenType.IF):
             return self.if_statement()
         if self.match(TokenType.WHILE):
@@ -51,8 +57,11 @@ class Parser:
             return self.for_statement()
         if self.match(TokenType.BREAK):
             return self.break_statement()
+
+        #The LET token tells the parser to build a variable declaration
         if self.match(TokenType.LET):
             return self.declare_variable()
+
         if self.match(TokenType.SHOW):
             return self.show_statement()
         if self.match(TokenType.LEFT_BRACE):
@@ -61,8 +70,71 @@ class Parser:
             raise SyntaxError(f"Line {self.peek().line}: Unmatched closing brace.")
         return self.expression_statement()
 
+    def function_declaration(self):
+        """Parses a function declaration."""
+        #Reads the function name before its parameter list
+        if not self.match(TokenType.IDENTIFIER):
+            raise SyntaxError(f"Line {self.peek().line}: Expected function name.")
+        name = self.previous()
+        if not self.match(TokenType.LEFT_PAREN):
+            raise SyntaxError(f"Line {self.peek().line}: Expected '('.")
+        # Get the parameters
+        parameters = []
+        if not self.check(TokenType.RIGHT_PAREN):
+            while True:
+                if not self.match(TokenType.IDENTIFIER):
+                    raise SyntaxError(f"Line {self.peek().line}: Expected parameter name.")
+                parameters.append(self.previous())
+                if not self.match(TokenType.COMMA):
+                    break
+        if not self.match(TokenType.RIGHT_PAREN):
+            raise SyntaxError(f"Line {self.peek().line}: Expected ')'.")
+        if not self.match(TokenType.LEFT_BRACE):
+            raise SyntaxError(f"Line {self.peek().line}: Expected opening brace.")
+        # Parse the function body
+        # A function cannot break out of a loop that surrounds its declaration.
+        old_loop_depth = self.loop_depth
+        self.loop_depth = 0
+        self.function_depth += 1
+        try:
+            body = self.block()
+        finally:
+            self.function_depth -= 1
+            self.loop_depth = old_loop_depth
+        return FunctionDeclaration(name, parameters, body.statements)
+
+    def call(self):
+        """Parses a function call."""
+        # Parses the callee first, parentheses after it indicates a function call.
+        expression = self.primary()
+        if self.match(TokenType.LEFT_PAREN):
+            arguments = []
+            if not self.check(TokenType.RIGHT_PAREN):
+                while True:
+                    # Arguments are expressions, unlike parameter names in a declaration
+                    arguments.append(self.expression())
+                    if not self.match(TokenType.COMMA):
+                        break
+            if not self.match(TokenType.RIGHT_PAREN):
+                raise SyntaxError(f"Line {self.peek().line}: Expected ')'.")
+            return Call(expression, self.previous(), arguments)
+        return expression
+
+    def return_statement(self):
+        """Parses a return statement."""
+        keyword = self.previous()
+        # Return is only valid while parsing a function body
+        if self.function_depth == 0:
+            raise SyntaxError(f"Line {keyword.line}: Return must be inside a function.")
+        value = None
+        if not self.check(TokenType.SEMICOLON):
+            value = self.expression()
+        if not self.match(TokenType.SEMICOLON):
+            raise SyntaxError(f"Line {self.peek().line}: Expected ';' after return.")
+        return ReturnStatement(keyword, value)
+
     def if_statement(self):
-        """"Parses the if statement and optional else statement."""
+        """Parses the if statement and optional else statement."""
         if not self.match(TokenType.LEFT_PAREN):
             raise SyntaxError(f"Line {self.peek().line}: Expected the '(' after the if condition.")
         condition = self.expression()
@@ -76,6 +148,7 @@ class Parser:
 
     def statement_body(self):
         """Parses the body of a control flow statement."""
+        # Requires a block around declarations used as control flow bodies.
         if self.check(TokenType.LET):
             raise SyntaxError(f"Line {self.peek().line}: Variable declarations require braces.")
         return self.statement()
@@ -119,28 +192,35 @@ class Parser:
             body = self.statement_body()
         finally:
             self.loop_depth -= 1
+        # Desugar the for loop: run the increment after each iteration
         if increment is not None:
             body = Block([
                 body,
                 ExpressionStatement(increment)
             ])
+        # An omitted condition is always true
         if condition is None:
             condition = Literal(True)
         body = WhileStatement(condition, body)
+        #Runs the initializer once before entering the while loop.
         if initializer is not None:
             body = Block([initializer, body])
         return body
 
     def declare_variable(self):
         """Parse a variable declaration."""
+        #After let, require an identifier such as x
         if not self.match(TokenType.IDENTIFIER):
             raise SyntaxError(f"Line {self.peek().line}: Expected a variable name.")
         name = self.previous()
+        #The initializer is optional. No initializer is represented by None
         initial_value = None
         if self.match(TokenType.EQUAL):
+            #Parses 5 + 3 into a Binary node without calculating its value.
             initial_value = self.expression()
         if not self.match(TokenType.SEMICOLON):
             raise SyntaxError(f"Line {self.peek().line}: Expected a semicolon after variable declaration.")
+        #Builds the AST node with the name token and initializer expression.
         return DeclareVariable(name, initial_value)
 
     def block(self):
@@ -154,6 +234,7 @@ class Parser:
 
     def show_statement(self):
         """Parse a show statement."""
+        #Parses the expression to display, such as the variable x.
         expression = self.expression()
         if not self.match(TokenType.SEMICOLON):
             raise SyntaxError(f"Line {self.peek().line}: Expected ';' after show statement.")
@@ -167,6 +248,7 @@ class Parser:
         return ExpressionStatement(expression)
 
     def expression(self):
+        #Start at the lowest-precedence expression rule.
         return self.assignment()
 
     def assignment(self):
@@ -175,6 +257,7 @@ class Parser:
         if self.match(TokenType.EQUAL):
             equals = self.previous()
             value = self.assignment()
+            #Only a variable can be the target of an assignment.
             if isinstance(expression, Variable):
                 return Assign(expression.name, value)
             raise SyntaxError(f"Line {equals.line}: Invalid assignment target")
@@ -246,9 +329,11 @@ class Parser:
             return Literal(False)
         if self.match(TokenType.NIL):
             return Literal(None)
+        #Converts number and string tokens into Literal AST nodes
         if self.match(TokenType.NUMBER, TokenType.STRING):
             value = self.previous().literal
             return Literal(value)
+        #An identifier used in an expression becomes a Variable node.
         if self.match(TokenType.IDENTIFIER):
             return Variable(self.previous())
         if self.match(TokenType.LEFT_PAREN):
@@ -264,12 +349,14 @@ class Parser:
             operator = self.previous()
             right = self.unary()
             return Unary(operator, right)
-        return self.primary()
+        #Function calls bind more tightly than unary operators.
+        return self.call()
 
     def factor(self):
-        """Handle multiplication and division."""
+        """Handle multiplication, division and modulo."""
         expression = self.unary()
-        while self.match(TokenType.STAR, TokenType.SLASH):
+        #Modulo has the same precedence as multiplication and division.
+        while self.match(TokenType.STAR, TokenType.SLASH, TokenType.MODULO):
             operator = self.previous()
             right = self.unary()
             expression = Binary(expression, operator, right)
@@ -277,10 +364,12 @@ class Parser:
 
     def term(self):
         """Handle addition and subtraction."""
+        #Parse higher precedence operations before addition or subtraction.
         expression = self.factor()
         while self.match(TokenType.PLUS, TokenType.MINUS):
             operator = self.previous()
             right = self.factor()
+            #Builds a Binary node for an expression such as 5 + 3.
             expression = Binary(expression, operator, right)
         return expression
 

@@ -1,0 +1,34 @@
+# Test a basic function
+fun add(a, b) {
+    return a + b;
+}
+
+show add(5, 3);
+
+# Test a function without parameters
+fun example() {
+    return 10;
+}
+
+show example();
+
+# Test local scope
+let x = 100;
+
+fun localTest() {
+    let x = 20;
+    return x;
+}
+
+show localTest();
+show x;
+
+# Test a function without a return
+fun greeting() {
+    show "Hello";
+}
+
+show greeting();
+
+# Test modulo
+show 10 % 3;

@@ -1,3 +1,5 @@
+
+# Defines the token categories shared by the scanner and parser.
 class TokenType:
     # Identifiers
     IDENTIFIER = "IDENTIFIER"
@@ -15,6 +17,9 @@ class TokenType:
     WHILE = "WHILE"
     FOR = "FOR"
     BREAK = "BREAK"
+    # Function declaration and return keywords.
+    FUN = "FUN"
+    RETURN = "RETURN"
 
     # Numeric and string literals
     NUMBER = "NUMBER"
@@ -25,6 +30,8 @@ class TokenType:
     MINUS = "MINUS"
     STAR = "STAR"
     SLASH = "SLASH"
+    # Remainder operator used by the prime number function.
+    MODULO = "MODULO"
     EQUAL = "EQUAL"
     EQUAL_EQUAL = "EQUAL_EQUAL"
     BANG = "BANG"
@@ -40,6 +47,7 @@ class TokenType:
     LEFT_BRACE = "LEFT_BRACE"
     RIGHT_BRACE = "RIGHT_BRACE"
     SEMICOLON = "SEMICOLON"
+    COMMA = "COMMA"
 
     # End of file
     EOF = "EOF"

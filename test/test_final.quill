@@ -1,0 +1,78 @@
+# Test additional prime numbers
+fun isPrime(n) {
+    if (n <= 0 or n % 1 != 0) {
+        return "Error: Expected a positive integer.";
+    }
+
+    if (n == 1) {
+        return no;
+    }
+
+    for (let i = 2; i * i <= n; i = i + 1) {
+        if (n % i == 0) {
+            return no;
+        }
+    }
+
+    return yes;
+}
+
+show "Prime number tests:";
+show isPrime(1);
+show isPrime(4);
+show isPrime(17);
+show isPrime(49);
+show isPrime(97);
+
+# Test variable assignment
+show "Variable test:";
+let x = 5;
+x = x + 10;
+show x;
+
+# Test if and else
+show "If statement test:";
+if (x > 10) {
+    show "Greater than 10";
+} else {
+    show "Less than or equal to 10";
+}
+
+# Test while loop
+show "While loop test:";
+let count = 1;
+
+while (count <= 3) {
+    show count;
+    count = count + 1;
+}
+
+# Test for loop
+show "For loop test:";
+for (let i = 1; i <= 3; i = i + 1) {
+    show i;
+}
+
+# Test break
+show "Break test:";
+while (yes) {
+    show "Inside loop";
+    break;
+}
+
+# Test nested function calls
+show "Function test:";
+fun add(a, b) {
+    return a + b;
+}
+
+show add(add(2, 3), 4);
+
+# Test early return
+show "Return test:";
+fun earlyReturn() {
+    return 10;
+    show 20;
+}
+
+show earlyReturn();

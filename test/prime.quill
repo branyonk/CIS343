@@ -1,0 +1,28 @@
+# Checks if a number is prime
+fun isPrime(n) {
+    #Check for any invalid numbers
+    if (n <= 0 or n % 1 != 0) {
+        return "Error, needs to be a positive integer.";
+    }
+    #1 is not prime
+    if (n == 1) {
+        return no;
+    }
+    #Check for any factors
+    for (let i = 2; i * i <= n; i = i + 1) {
+        if (n % i == 0) {
+            return no;
+        }
+    }
+    return yes;
+}
+
+#Test cases
+show isPrime(2);
+show isPrime(1021);
+show isPrime(1023);
+show isPrime(9);
+show isPrime(3.14);
+show isPrime(0);
+show isPrime(-3);
+show isPrime("42");
